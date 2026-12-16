@@ -11,8 +11,14 @@ protected:
     string nume;
     double pret;
     static int totalObiecte;
+/*  (Atributele clasei de baza):
+   Clasa Abonament este clasa de baza. Am pus id, nume si pret la "protected" ca sa fie ascunse
+   fata de exterior (incapsulare), dar sa poata fi folosite direct de clasele derivate (Student si
+   Premium). Variabila "totalObiecte" este "static", adica apartine clasei in ansamblu si tine
+   evidenta cate obiecte Abonament (inclusiv derivate sau copii) s-au creat in total. */
 
-public:
+
+public: // Ce punem aici poate fi apelat din afara clasei (de exemplu din main sau din alte clase)
     Abonament() {
         id = 0;
         nume = "Anonim";
@@ -34,9 +40,22 @@ public:
         totalObiecte++;
     }
 
+/*
+   Aici am cei trei constructori ceruti pentru clasa de baza: constructorul implicit (fara parametri),
+   constructorul cu parametri unde folosesc "this->" ca sa diferentiez atributele de parametri si
+   validez ca pretul sa fie pozitiv, iar apoi constructorul de copiere. In toti trei cresc contorul
+   "totalObiecte" pentru ca de fiecare data se naste un obiect nou. */
+
+
     virtual ~Abonament() {
         cout << "Destructor Abonament: " << nume << "\n";
     }
+
+/*  (Destructorul):
+   Destructorul afiseaza un mesaj cand se distruge un abonament. L-am facut "virtual" pentru ca in
+   clasa Sala tin pointeri de tip Abonament* catre obiecte derivate, iar cand le sterg cu "delete",
+   "virtual" asigura ca se apeleaza corect lantul de distrugere fara pierderi de memorie. */
+
 
     int getId() const { return id; }
     string getNume() const { return nume; }
@@ -52,6 +71,12 @@ public:
         return totalObiecte;
     }
 
+/*  (Getteri, setter cu validare si metoda statica):
+   Getterii citesc in siguranta id-ul, numele si pretul de baza. Setterul "setPret" protejeaza
+   datele: daca primeste un pret <= 0, il respinge si intoarce false, fara sa strice obiectul.
+   Functia "getTotalObiecte" este statica si permite aflarea numarului total de obiecte create. */
+
+
     virtual double pretFinal() const {
         return pret;
     }
@@ -60,8 +85,17 @@ public:
         out << "ID: " << id << " | Nume: " << nume << " | Pret final: " << pretFinal();
     }
 };
+/*  (Metode virtuale pretFinal si afisare):
+   Aceste doua metode sunt "virtual" ca sa poata fi redefinite in clasele derivate si apelate
+   polimorfic. Parametrul "ostream& out = cout" este un truc util: implicit afiseaza in consola
+   (cout), dar daca ii dau un ofstream (fisier), scrie exact acelasi format direct in fisier. */
 
 int Abonament::totalObiecte = 0;
+
+/*  (Initializarea membrului static):
+    o variabila statica declarata in interiorul clasei trebuie definita si initializata o
+   singura data in afara ei, altfel linker-ul da eroare la compilare. Aici o pornesc de la 0. */
+
 
 class AbonamentStudent : public Abonament {
 private:
@@ -85,6 +119,11 @@ public:
         out << " (reducere " << reducere << "%)";
     }
 };
+/* (Clasa derivata AbonamentStudent):
+   AbonamentStudent mosteneste public clasa Abonament si adauga procentul de reducere. In
+   constructori apelez constructorul clasei de baza pentru partea comuna, iar apoi redefinesc
+   "pretFinal" (scad procentul din pret) si "afisare" (refolosind Abonament::afisare si adaugand
+   reducerea). */
 
 class AbonamentPremium : public Abonament {
 private:
@@ -108,6 +147,11 @@ public:
         out << " (sauna +" << extraSauna << ")";
     }
 };
+/* (Clasa derivata AbonamentPremium):
+   AbonamentPremium mosteneste si ea public clasa Abonament, dar in loc de reducere adauga o
+   taxa suplimentara "extraSauna". Isi initializeaza partea de baza prin constructorul din Abonament
+   si redefineste "pretFinal" (aduna taxa la pret) si "afisare". */
+
 class Sala {
 private:
     vector<Abonament*> lista;
@@ -116,6 +160,11 @@ public:
     ~Sala() {
         for (Abonament* a : lista) delete a;
     }
+/* (Colectia si destructorul clasei Sala):
+   Clasa Sala gestioneaza colectia printr-un vector de pointeri Abonament*, ceea ce imi permite sa
+   tin in acelasi loc atat abonamente Student, cat si Premium. Fiindca obiectele sunt create cu
+   "new", in destructorul ~Sala() fac "delete" pe fiecare ca sa eliberez memoria. */
+
 
     void citesteFisier(string numeFisier) {
         ifstream f(numeFisier);
@@ -152,6 +201,11 @@ public:
         f.close();
         cout << "Raport salvat in " << numeFisier << "\n";
     }
+/* (Lucrul cu fisierele date.in si raport.out):
+   "citesteFisier" deschide fisierul de intrare, verifica daca exista (ca sa nu crape daca lipseste),
+   citeste cate 5 campuri pe rand si instantiaza AbonamentStudent sau AbonamentPremium in functie
+   de eticheta. "salveazaRaport" scrie fiecare abonament in fisierul de iesire folosind "afisare(f)",
+   calculeaza totalul incasarilor prin "pretFinal()" si il scrie la final. */
 
     void afisare() {
         if (lista.empty()) {
@@ -192,7 +246,11 @@ public:
         }
         return false;
     }
-
+/* (Afisare, adaugare, cautare supraincarcata si stergere):
+   "afisare" parcurge lista si apeleaza polimorfic "a->afisare()". "adauga" insereaza un abonament
+   nou in vector. Metoda "cauta" este supraincarcata (acelasi nume, dar parametri diferiti: "int id"
+   si "string nume") si intoarce pointerul gasit sau nullptr. "sterge" cauta dupa ID, elibereaza
+   obiectul cu "delete" si il elimina din vector cu "erase". */
     void statistici() {
         if (lista.empty()) {
             cout << "Nu exista date.\n";
@@ -212,6 +270,10 @@ public:
         cout << "\n";
     }
 };
+/* (Statistici):
+   Functia "statistici" aduna preturile finale ale tuturor abonamentelor active ca sa calculeze
+   suma totala si media, afiseaza numarul curent de abonamente si totalul absolut de obiecte create
+   (prin metoda statica), si gaseste abonamentul cu cel mai mare pret final. */
 int main() {
     Abonament x(99, "TestCopie", 120);
     Abonament y(x);
@@ -228,6 +290,10 @@ int main() {
             cout << "Optiune invalida.\n";
             continue;
         }
+/* (Bucla meniului si validarea optiunii):
+   Meniul ruleaza intr-o bucla "while (opt != 0)" pana cand utilizatorul alege 0. Daca la optiune
+   se introduc litere in loc de cifra, "!(cin >> opt)" detecteaza eroarea, iar "cin.clear()" si
+   "cin.ignore()" curata fluxul ca programul sa nu intre in bucla infinita. */
 
         if (opt == 1) {
             sala.afisare();
@@ -252,6 +318,11 @@ int main() {
             } else {
                 cout << "Tip invalid.\n";
             }
+            /* (Optiunile 1 si 2 - Afisare si Adaugare):
+   La optiunea 1 afisez toate abonamentele. La optiunea 2 citesc datele unui abonament nou, verific
+   sa nu aiba pret negativ sau zero, iar apoi creez cu "new" un AbonamentStudent sau AbonamentPremium
+   si il adaug in "sala". */
+            
         } else if (opt == 3) {
             int mod;
             cout << "Cauta dupa (1=ID, 2=Nume): "; cin >> mod;
@@ -276,6 +347,13 @@ int main() {
             int id;
             cout << "ID de sters: "; cin >> id;
             if (!sala.sterge(id)) cout << "Nu a fost gasit.\n";
+            
+            /* (Optiunile 3, 4 si 5 - Cautare, Modificare pret si Stergere):
+   La optiunea 3 folosesc functia supraincarcata "cauta" fie dupa ID, fie dupa nume, si afisez
+   rezultatul sau un mesaj daca nu exista. La optiunea 4 caut abonamentul dupa ID si incerc sa-i
+   schimb pretul prin setterul "setPret", care respinge valorile invalide. La optiunea 5 sterg
+   abonamentul dupa ID sau anunt daca ID-ul nu a fost gasit. */
+            
         } else if (opt == 6) {
             sala.statistici();
         } else if (opt == 7) {
@@ -286,6 +364,12 @@ int main() {
             cout << "Optiune inexistenta.\n";
         }
     }
+    /* (Optiunile 6, 7, 0 si inchiderea programului):
+   Optiunea 6 afiseaza statisticile, optiunea 7 salveaza raportul in "raport.out", iar optiunea 0
+   inchide bucla meniului. Daca se scrie un numar in afara intervalului 0..7, apare mesajul de
+   optiune inexistenta. La finalul lui "main", obiectele locale se distrug automat si isi
+   apeleaza destructorii. */
 
-    return 0;
-}
+
+    return 0; // Spune sistemului de operare ca programul s-a terminat fara erori
+} // Inchide functia main
