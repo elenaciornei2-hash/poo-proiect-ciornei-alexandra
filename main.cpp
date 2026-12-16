@@ -212,3 +212,80 @@ public:
         cout << "\n";
     }
 };
+int main() {
+    Abonament x(99, "TestCopie", 120);
+    Abonament y(x);
+
+    Sala sala;
+    sala.citesteFisier("date.in");
+
+    int opt = -1;
+    while (opt != 0) {
+        cout << "\n1. Afisare\n2. Adaugare\n3. Cautare\n4. Modificare pret\n5. Stergere\n6. Statistici\n7. Salvare raport\n0. Iesire\nOptiune: ";
+        if (!(cin >> opt)) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "Optiune invalida.\n";
+            continue;
+        }
+
+        if (opt == 1) {
+            sala.afisare();
+        } else if (opt == 2) {
+            int tip, id;
+            string nume;
+            double pret, val;
+            cout << "Tip (1=Student, 2=Premium): "; cin >> tip;
+            cout << "ID: "; cin >> id;
+            cout << "Nume: "; cin >> nume;
+            cout << "Pret baza: "; cin >> pret;
+            if (pret <= 0) {
+                cout << "Pret invalid.\n";
+                continue;
+            }
+            if (tip == 1) {
+                cout << "Reducere (%): "; cin >> val;
+                sala.adauga(new AbonamentStudent(id, nume, pret, val));
+            } else if (tip == 2) {
+                cout << "Extra sauna: "; cin >> val;
+                sala.adauga(new AbonamentPremium(id, nume, pret, val));
+            } else {
+                cout << "Tip invalid.\n";
+            }
+        } else if (opt == 3) {
+            int mod;
+            cout << "Cauta dupa (1=ID, 2=Nume): "; cin >> mod;
+            Abonament* gasit = nullptr;
+            if (mod == 1) {
+                int id; cout << "ID: "; cin >> id;
+                gasit = sala.cauta(id);
+            } else if (mod == 2) {
+                string nume; cout << "Nume: "; cin >> nume;
+                gasit = sala.cauta(nume);
+            }
+            if (gasit) { gasit->afisare(); cout << "\n"; }
+            else cout << "Nu a fost gasit.\n";
+        } else if (opt == 4) {
+            int id; double p;
+            cout << "ID: "; cin >> id;
+            Abonament* a = sala.cauta(id);
+            if (!a) { cout << "Nu exista.\n"; continue; }
+            cout << "Pret nou: "; cin >> p;
+            if (!a->setPret(p)) cout << "Pret invalid.\n";
+        } else if (opt == 5) {
+            int id;
+            cout << "ID de sters: "; cin >> id;
+            if (!sala.sterge(id)) cout << "Nu a fost gasit.\n";
+        } else if (opt == 6) {
+            sala.statistici();
+        } else if (opt == 7) {
+            sala.salveazaRaport("raport.out");
+        } else if (opt == 0) {
+            cout << "Iesire.\n";
+        } else {
+            cout << "Optiune inexistenta.\n";
+        }
+    }
+
+    return 0;
+}
