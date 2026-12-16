@@ -62,3 +62,49 @@ public:
 };
 
 int Abonament::totalObiecte = 0;
+
+class AbonamentStudent : public Abonament {
+private:
+    double reducere;
+
+public:
+    AbonamentStudent() : Abonament(), reducere(20) {}
+
+    AbonamentStudent(int id, string nume, double pret, double reducere)
+        : Abonament(id, nume, pret) {
+        this->reducere = (reducere >= 0 && reducere < 100) ? reducere : 20;
+    }
+
+    double pretFinal() const override {
+        return pret * (1.0 - reducere / 100.0);
+    }
+
+    void afisare(ostream& out = cout) const override {
+        out << "[Student] ";
+        Abonament::afisare(out);
+        out << " (reducere " << reducere << "%)";
+    }
+};
+
+class AbonamentPremium : public Abonament {
+private:
+    double extraSauna;
+
+public:
+    AbonamentPremium() : Abonament(), extraSauna(50) {}
+
+    AbonamentPremium(int id, string nume, double pret, double extraSauna)
+        : Abonament(id, nume, pret) {
+        this->extraSauna = (extraSauna >= 0) ? extraSauna : 50;
+    }
+
+    double pretFinal() const override {
+        return pret + extraSauna;
+    }
+
+    void afisare(ostream& out = cout) const override {
+        out << "[Premium] ";
+        Abonament::afisare(out);
+        out << " (sauna +" << extraSauna << ")";
+    }
+};
